@@ -4,24 +4,28 @@ workflows:
     instance_type: mac_mini_m2
     max_build_duration: 60
     environment:
-      flutter: 3.24.5
+      flutter: stable
       xcode: latest
       cocoapods: default
     scripts:
       - name: Unzip project
         script: |
+          set -euo pipefail
           unzip -q playbox-one.zip
           rm -rf app
           cp -R playbox-one/app ./app
           ls -la app
       - name: Build unsigned iOS app
         script: |
+          set -euo pipefail
           cd app
+          flutter --version
           flutter pub get
           flutter build ios --release --no-codesign
           mkdir -p Payload
           cp -R build/ios/iphoneos/Runner.app Payload/
           zip -qr ../playbox-one-unsigned.ipa Payload
+          ls -lh ../playbox-one-unsigned.ipa
     artifacts:
       - playbox-one-unsigned.ipa
       - app/build/ios/iphoneos/Runner.app
